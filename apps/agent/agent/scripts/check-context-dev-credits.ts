@@ -26,14 +26,17 @@
 // paused costs nothing extra; once credits reset, the daily lookup itself
 // becomes the one call/day that proves it and costs exactly one real credit
 // to do so.
-import ContextDev from "context.dev";
-import { APIError } from "context.dev/core/error";
+
 import { db } from "@crm/db";
 import { readContextDevKey } from "@crm/db/settings";
+import ContextDev from "context.dev";
+import { APIError } from "context.dev/core/error";
 
 const key = await readContextDevKey(db);
 if (!key) {
-	console.log(JSON.stringify({ state: "no_key", detail: "no Context.dev key stored" }));
+	console.log(
+		JSON.stringify({ state: "no_key", detail: "no Context.dev key stored" }),
+	);
 	process.exit(0);
 }
 
@@ -43,18 +46,29 @@ const api = new ContextDev({ apiKey: key });
 const probeDomain = `credit-probe-${Date.now()}.elitesystemsdesign.com`;
 
 try {
-	await api.brand.retrieve({ type: "by_domain", domain: probeDomain, timeoutMS: 15000 });
+	await api.brand.retrieve({
+		type: "by_domain",
+		domain: probeDomain,
+		timeoutMS: 15000,
+	});
 	// A domain this specific will never actually resolve to a real brand, so
 	// reaching here (no error at all) would itself be unexpected -- still "ok",
 	// just worth being honest that this shape wasn't observed in testing.
-	console.log(JSON.stringify({ state: "ok", detail: "lookup succeeded (unexpected but fine)" }));
+	console.log(
+		JSON.stringify({
+			state: "ok",
+			detail: "lookup succeeded (unexpected but fine)",
+		}),
+	);
 } catch (error) {
 	if (!(error instanceof APIError)) {
 		console.log(JSON.stringify({ state: "error", detail: String(error) }));
 		process.exit(0);
 	}
 
-	const body = error.error as { error_code?: string; message?: string } | undefined;
+	const body = error.error as
+		| { error_code?: string; message?: string }
+		| undefined;
 	const code = body?.error_code;
 	const detail = `${error.status ?? "?"} ${code ?? error.message}`;
 
