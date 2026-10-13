@@ -32,10 +32,15 @@ export async function sessionPreamble(
 	return noRecordPreamble();
 }
 
+// `web_fetch` rejects anything that does not start with https:// — a bare
+// domain or an http:// link fails the call and costs a whole retry step.
+const FETCH_RULE =
+	"When you call `web_fetch`, always pass a fully qualified URL beginning with `https://` — prepend it to a bare domain, and never use `http://`.";
+
 export async function composeClosing(
 	us: WorkspaceIdentity | null,
 ): Promise<string> {
-	return [usMarkdown(us), await capabilitiesMarkdown()]
+	return [usMarkdown(us), await capabilitiesMarkdown(), FETCH_RULE]
 		.filter(Boolean)
 		.join("\n\n");
 }
